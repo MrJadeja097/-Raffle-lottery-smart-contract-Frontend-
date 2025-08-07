@@ -1,31 +1,31 @@
+import type { Eip1193Provider } from "ethers";
 import { useEffect, useState, useCallback } from "react";
-import { BrowserProvider, type Eip1193Provider } from "ethers";
-
+import { useRaffleContext } from "../contex";
 
 declare global {
   interface Window {
     ethereum?: Eip1193Provider & {
       on?: (event: string, callback: (...args: any[]) => void) => void;
-      removeListener?: (event: string, callback: (...args: any[]) => void) => void;
+      removeListener?: (
+        event: string,
+        callback: (...args: any[]) => void
+      ) => void;
     };
   }
 }
 
 export function useWallet() {
-  const [provider, setProvider] = useState<BrowserProvider>();
   const [account, setAccount] = useState<string>();
   const [chainId, setChainId] = useState<string>();
   const [isConnected, setIsConnected] = useState(false);
+  const { provider } = useRaffleContext();
 
   const connectWallet = useCallback(async () => {
+    if (!provider) return;
     if (!window.ethereum) {
       alert("MetaMask not found. Please install it.");
       return;
     }
-
-    const browserProvider = new BrowserProvider(window.ethereum);
-    setProvider(browserProvider);
-
     const accounts: string[] = await window.ethereum.request({
       method: "eth_requestAccounts",
     });
@@ -35,24 +35,22 @@ export function useWallet() {
       setIsConnected(true);
     }
 
-    const network = await browserProvider.getNetwork();
+    const network = await provider.getNetwork();
     setChainId(network.chainId.toString());
-  }, []);
+  }, [provider]);
 
   useEffect(() => {
     if (!window.ethereum) return;
-
-    const browserProvider = new BrowserProvider(window.ethereum);
-    setProvider(browserProvider);
+    if (!provider) return;
 
     const init = async () => {
-      const accounts = await browserProvider.listAccounts();
+      const accounts = await provider.listAccounts();
       if (accounts.length > 0) {
         setAccount(accounts[0].address);
         setIsConnected(true);
       }
 
-      const network = await browserProvider.getNetwork();
+      const network = await provider.getNetwork();
       setChainId(network.chainId.toString());
     };
 
@@ -73,5 +71,5 @@ export function useWallet() {
     };
   }, []);
 
-  return { provider, account, chainId, isConnected, connectWallet };
+  return { account, chainId, isConnected, connectWallet };
 }
