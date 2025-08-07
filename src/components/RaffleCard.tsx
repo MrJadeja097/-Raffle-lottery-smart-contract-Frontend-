@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { useRaffle, useWallet } from "../hooks";
+import { useRaffle } from "../hooks";
 
 export const RaffleCard = () => {
-  const { provider } = useWallet();
-  const { raffleData, loading, enterRaffle } = useRaffle(provider);
+  const { raffleData, loading, enterRaffle } = useRaffle();
 
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isRunning, setIsRunning] = useState<boolean>(false);
+  const [msg, setmsg] = useState<string>("⏳ Waiting for next round ...");
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const syncTimer = async () => {
@@ -65,12 +65,14 @@ export const RaffleCard = () => {
       await txPromise;
 
       syncTimer();
+      setmsg(`Winner will be announced in : ${formatTime(timeLeft)}`);
     } catch (err) {
       console.error("Enter raffle failed", err);
     }
   };
 
   const handleTimerExpire = () => {
+    setmsg(`Waiting for announcing winner ...`);
     console.log("⏰ Timer ended!");
   };
 
