@@ -4,13 +4,17 @@ import { toast } from "react-toastify";
 import type { RaffleData } from "../model";
 import { useRaffleContext } from "../contex";
 
-export function   useRaffle() {
+export function useRaffle() {
   const { provider, contract } = useRaffleContext();
   const [raffleData, setRaffleData] = useState<RaffleData>();
   const [loading, setLoading] = useState<boolean>(true);
 
+  const reload = async() => {
+    await loadRaffleData();
+    console.log("Realod called..")
+  };
+
   const loadRaffleData = async () => {
-    if (!provider) return;
     setLoading(true);
     try {
       if (!contract) return;
@@ -32,7 +36,7 @@ export function   useRaffle() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const enterRaffle = async () => {
     try {
@@ -57,5 +61,5 @@ export function   useRaffle() {
     loadRaffleData();
   }, [provider]);
 
-  return { raffleData, loading, enterRaffle, loadRaffleData };
+  return { raffleData, loading, enterRaffle, reload };
 }
